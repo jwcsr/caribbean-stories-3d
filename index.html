@@ -14,7 +14,7 @@
    PICTURE: die gezeichnete Insel von schräg oben mit Strand, Meer, Palmen und Figuren mit großen Anime-Augen füllt den Bildschirm.
    COLOUR/TYPE: Meer-Türkis #1fa2c4, Koralle #e4572e, Sonnengelb #ffb703, Tiefblau #10324a; Lilita One für Titel, Nunito für Text.
    LAYOUT: Vollbild-Spielfläche, HUD oben, Reiseplan links, Joystick unten links, Dialoge mit großem Porträt als Overlay. */
-:root{color-scheme:light dark;--parch:light-dark(#fffdf6,#12303f);--parch2:light-dark(#e3f6f7,#1b4152);--ink:light-dark(#10324a,#eaf7fb);--soft:light-dark(#3d6e85,#a9d3e2);--green:#2a9d8f;--red:#e4572e;--gold:#ffb703;--line:light-dark(#9fd8df,#2f6378)}
+:root{color-scheme:light dark;--parch:#fffdf6;--parch2:#e3f6f7;--ink:#10324a;--soft:#3d6e85;--green:#2a9d8f;--red:#e4572e;--gold:#ffb703;--line:#9fd8df}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#8fd3f0,#fff1c9);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -27,6 +27,24 @@ input.name{font-size:18px}
 .card{-webkit-user-select:text}
 button,.btn,.opt,.hb{touch-action:manipulation}
 </style>
+<script id="oldfix">/* ältere iPads (iOS 12–14): Pointer-Events nachrüsten + Fehler sichtbar machen */
+(function(){
+if(!window.PointerEvent&&('ontouchstart' in window)){
+ var EP=Element.prototype;if(!EP.setPointerCapture){EP.setPointerCapture=function(){};EP.releasePointerCapture=function(){};}
+ var fire=function(type,t){var ev=document.createEvent('Event');ev.initEvent(type,true,true);ev.pointerId=t.identifier+1;ev.pointerType='touch';ev.clientX=t.clientX;ev.clientY=t.clientY;ev.pageX=t.pageX;ev.pageY=t.pageY;ev.button=0;ev.buttons=type==='pointerup'?0:1;ev.isPrimary=true;var tg=t.target;if(tg&&tg.nodeType!==1)tg=tg.parentNode;(tg||document).dispatchEvent(ev);};
+ var h=function(type){return function(e){for(var i=0;i<e.changedTouches.length;i++)fire(type,e.changedTouches[i]);if(type==='pointermove'){var t=e.target;if(t&&t.closest&&t.closest('#cv,#joy,#dashCv,#mgc,#mini,canvas'))e.preventDefault();}};};
+ document.addEventListener('touchstart',h('pointerdown'),{passive:true,capture:true});
+ document.addEventListener('touchmove',h('pointermove'),{passive:false,capture:true});
+ document.addEventListener('touchend',h('pointerup'),{passive:true,capture:true});
+ document.addEventListener('touchcancel',h('pointercancel'),{passive:true,capture:true});
+}
+/* Doppeltipp-/Pinch-Zoom der Seite verhindern (Spiel-Zoom bleibt) */
+var lastEnd=0;document.addEventListener('touchend',function(e){var t=e.target,n=Date.now();if(n-lastEnd<350&&!(t&&t.closest&&t.closest('input,textarea,select'))){e.preventDefault();if(t&&t.click&&t.closest&&t.closest('button,.btn,.opt,.hb,[data-i],[data-l],[data-r]'))t.click();}lastEnd=n;},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(function(g){document.addEventListener(g,function(e){e.preventDefault();},{passive:false});});
+var shown=0;window.addEventListener('error',function(e){if(shown++)return;try{var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff3cd;color:#5a3a00;border:2px solid #d9a400;border-radius:10px;padding:8px 12px;font:600 13px sans-serif';d.textContent='⚠️ Technischer Hinweis für die Lehrkraft: '+(e.message||'Fehler')+' (Zeile '+(e.lineno||'?')+')';d.onclick=function(){d.remove?d.remove():d.parentNode.removeChild(d);};document.body.appendChild(d);}catch(_){}});
+})();
+</script>
 <script id="iosfixjs">/* ältere iPads: roundRect nachrüsten */
 (function(){var P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(P&&!P.roundRect){P.roundRect=function(x,y,w,h,r){var a=Array.isArray(r)?r:[r||0];var tl=a[0]||0,tr=a.length>1?a[1]:tl,br=a.length>2?a[2]:tl,bl=a.length>3?a[3]:(a.length>1?a[1]:tl);if(a.length===2){br=tl;}this.moveTo(x+tl,y);this.lineTo(x+w-tr,y);this.quadraticCurveTo(x+w,y,x+w,y+tr);this.lineTo(x+w,y+h-br);this.quadraticCurveTo(x+w,y+h,x+w-br,y+h);this.lineTo(x+bl,y+h);this.quadraticCurveTo(x,y+h,x,y+h-bl);this.lineTo(x,y+tl);this.quadraticCurveTo(x,y,x+tl,y);return this;};}
 document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("nm"),g=document.getElementById("bGo");if(n&&g)n.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();n.blur();g.click();}});});})();
@@ -36,11 +54,16 @@ document.addEventListener("DOMContentLoaded",function(){var n=document.getElemen
 .rtext .muted{color:#4a6476!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style id="ldfix">/* light-dark() gibt es auf älteren iPads nicht */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--parch:#12303f;--parch2:#1b4152;--ink:#eaf7fb;--soft:#a9d3e2;--line:#2f6378}}
+:root[data-theme=dark]{--parch:#12303f;--parch2:#1b4152;--ink:#eaf7fb;--soft:#a9d3e2;--line:#2f6378}
+</style>
+<style id="tapfix">html,body,#cv,#joy,canvas{touch-action:manipulation}</style>
 </head>
 <body>
 <style>
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(30,20,10,.45)}
+#cv{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;background:rgba(30,20,10,.45)}
 .ov.on{display:flex}
 .card{background:var(--parch);color:var(--ink);border:3px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;touch-action:pan-y;user-select:text}
 .card h1,.card h2{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;line-height:1.1;margin:0 0 8px;color:var(--red)}
@@ -319,7 +342,7 @@ table.r td.n{text-align:right;white-space:nowrap}
 </style>
 <div class="ov" id="end"><div class="card"><div class="pad" id="endBody"></div></div></div>
 <script>
-{
+(function(){
 /* ================= DATEN ================= */
 /* Rote Wörter: englisch → deutsch (Red Line 5, Unit 2) */
 const GLOSS={
@@ -1188,7 +1211,7 @@ $('bGo').onclick=()=>{if(SV&&$('contBox').style.display!=='none'){clearSave();}S
  try{if(!S.look)S.look=Object.assign({},LOOK0);build3D();buildArms();}catch(e){$('loadMsg').textContent='Die 3D-Grafik startet auf diesem Gerät nicht. Bitte einen aktuellen Browser nehmen (Safari/Chrome aktualisieren).';console.error(e);return;}
  $('start').classList.remove('on');$('hud').classList.add('on');$('joy').classList.add('on');$('jump').classList.add('on');$('howto').classList.add('on');$('planBtn').style.display='block';renderBonus();renderBag();S.t0=performance.now();updateHud();resize();};
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
