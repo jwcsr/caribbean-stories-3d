@@ -794,7 +794,7 @@ function buildObbys(){Object.keys(OBBY).forEach(id=>{const O=OBBY[id];O.plats=O.
 function obPlatsUpdate(dt){if(!OB)return;const now=T;OB.O.plats.forEach(p=>{p.px=p.x;p.pz=p.z;if(p.mv){const [ax,amp,spd]=p.mv;const v=Math.sin(now*spd)*amp;if(ax==='x')p.x=p.x0+v;else p.z=p.z0+v;p.m.position.set(p.x,p.top-.2,p.z);}});}
 function platUnder(x,z,h){let best=null;for(const p of OB.O.plats){if(Math.abs(x-p.x)<=p.w/2+.14&&Math.abs(z-p.z)<=p.d/2+.14&&p.top<=h+.28&&(!best||p.top>best.top))best=p;}return best;}
 function platBlocks(x,z,h){for(const p of OB.O.plats){if(Math.abs(x-p.x)<p.w/2+.2&&Math.abs(z-p.z)<p.d/2+.2&&p.top>h+.3&&p.top-.4<h+1.1)return true;}return false;}
-function obHud(){const t=(T-OB.t0);$('obHud').innerHTML=`<b>${OB.g.icon} ${esc(OB.g.name)}</b> · ⏱ ${t.toFixed(1).replace('.',',')} s · 💦 ${OB.falls}<button class="btn alt" id="obX">✕ Leave</button>`;$('obX').onclick=leaveObby;}
+function obHud(){const t=(T-OB.t0),h=$('obHud');if(!h.querySelector('#obX')){h.innerHTML='<span id="obTxt"></span><button class="btn alt" id="obX">✕ Leave</button>';$('obX').onclick=leaveObby;}const tx=`<b>${OB.g.icon} ${esc(OB.g.name)}</b> · ⏱ ${t.toFixed(1).replace('.',',')} s · 💦 ${OB.falls}`;const e=$('obTxt');if(e.innerHTML!==tx)e.innerHTML=tx;}
 function startObby(id,fromEnd){const g=GAMES.find(x=>x.id===id),O=OBBY[id];if(!g||!O)return;path=[];target=null;OB={id,g,O,t0:T,falls:0,cp:O.plats[0],fromEnd:!!fromEnd,done:false};
  PL.x=O.plats[0].x;PL.y=O.plats[0].z;PL.h=O.plats[0].top;PL.vy=0;PL.yaw=Math.PI;PL.pitch=-.12;
  $('obHud').style.display='flex';obHud();$('talk').style.display='none';$('cmp').style.display='none';$('jump').classList.add('glow');toast(`${g.icon} ${g.name}: ${g.desc}`);sfx('ok');}
@@ -1065,8 +1065,8 @@ function typeCheck(){if(!D||D.answered)return;const t=D.tasks[D.ti];const ti=$('
  if(!D.tries){D.tries=1;ti.classList.add('no');sfx('no');setMood('t');setTimeout(()=>ti.classList.remove('no'),600);$('fbBox').innerHTML=`<div class="fb no">✘ Not yet – check your spelling and try again! · Noch nicht – prüf die Schreibweise.${t.hint?`<div style="font-weight:600;margin-top:6px">💡 ${esc(t.hint)}</div>`:''}</div>`;return;}
  ti.disabled=true;$('tChk').disabled=true;feedback(0,t);}
 function openGram(){const g=GRAMMAR[Math.min(S.ch,CHAPTERS.length)];$('gramBody').innerHTML=`<h2>📘 ${esc(g.t)}</h2><ul class="gl">${g.h.map(x=>`<li>${x}</li>`).join('')}</ul>`+(S.ch>1?`<details><summary>Earlier chapters</summary>${CHAPTERS.filter(c=>c.n<S.ch).map(c=>`<h3>${esc(GRAMMAR[c.n].t)}</h3><ul class="gl">${GRAMMAR[c.n].h.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details>`:'');$('gram').classList.add('on');}
-try{window.__dbg={get D(){return D},S,PL,get OB(){return OB}};window.__ob=startObby;window.__loop=loop;}catch(e){}
-try{window.__dbg={get D(){return D},S,PL,get OB(){return OB}};window.__ob=startObby;window.__loop=loop;}catch(e){}
+try{window.__dbg={get D(){return D},S,PL,get OB(){return OB},startObby:(id)=>startObby(id)};window.__ob=startObby;window.__loop=loop;}catch(e){}
+try{window.__dbg={get D(){return D},S,PL,get OB(){return OB},startObby:(id)=>startObby(id)};window.__ob=startObby;window.__loop=loop;}catch(e){}
 function wrongTap(b){D.wrong++;b.classList.add('no','shake');sfx('no');setMood('t');setTimeout(()=>b.classList.remove('no','shake'),450);}
 dBody.addEventListener('click',e=>{const sp=e.target.closest('[data-say]');if(sp){say(sp.dataset.say);return;}
  const tm=e.target.closest('.term');if(tm){const k=tm.dataset.t;$('tipBox').innerHTML=`<div class="tip"><b>${esc(k)}</b> = ${esc(GLOSS[k])} ${speakBtn(k)}</div>`;say(k);return;}
